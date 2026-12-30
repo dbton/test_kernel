@@ -17,6 +17,7 @@ lock=device/air/source-lock.json
 root="${RUNNER_TEMP:?}/air-kernel"
 dist="$GITHUB_WORKSPACE/dist/$variant"
 mkdir -p "$root" "$dist"
+exec > >(tee "$dist/runner-build.log") 2>&1
 
 checkout_pin() {
   local directory=$1 repository=$2 revision=$3 sparse=${4:-}
@@ -72,7 +73,7 @@ if [[ $variant == stock ]]; then
 fi
 export ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu-
 export BRANCH=android13-5.15 KMI_GENERATION=8
-export BUILD_NUMBER=10974680 KBUILD_BUILD_USER=jcode KBUILD_BUILD_HOST=github-actions
+export BUILD_NUMBER=10974680 KBUILD_BUILD_USER=dbton KBUILD_BUILD_HOST=github-actions
 export KBUILD_BUILD_VERSION=1 KBUILD_BUILD_TIMESTAMP='Thu Oct 19 09:32:08 UTC 2023'
 export KCFLAGS=-D__ANDROID_COMMON_KERNEL__
 make_args=(-C "$source_dir" O="$out" ARCH=arm64 LLVM=1 LLVM_IAS=1 \

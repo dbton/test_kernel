@@ -47,6 +47,9 @@ GitHub Actions [`air stock-config KernelSU`](https://github.com/dbton/test_kerne
 新增 KSU 选项保持默认 n，不添加 SUSFS、调试开关或额外功能。
 **不关闭 Full LTO、CFI、MODVERSIONS、TRIM_UNUSED_KSYMS、模块签名保护或 SELinux。**
 工具自动生成的版本选项同样必须匹配，不能偷偷换新编译器来绕过。
+首次云端归一检查发现缺少 AArch64 libc/GCC 链接环境，导致
+`CC_CAN_LINK`、`CC_CAN_LINK_STATIC` 和 `UAPI_HEADER_TEST` 被自动关闭。
+工作流已补充交叉用户态链接依赖，而不是允许这三项配置变化。
 
 脚本在任何构建操作前检查 `GITHUB_ACTIONS`、官方 runner 环境和目标仓库，
 本地执行 `bash scripts/build-kernel.sh stock` 会直接拒绝。

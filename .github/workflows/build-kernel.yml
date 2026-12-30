@@ -55,7 +55,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends build-essential bc bison flex \
-            libssl-dev libelf-dev libdw-dev zlib1g-dev cmake lz4 jq rsync cpio libtinfo5 libncurses5
+            libssl-dev libelf-dev libdw-dev zlib1g-dev cmake lz4 jq rsync cpio libtinfo5 libncurses5 \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross gcc-arm-linux-gnueabi libc6-dev-armel-cross
       - name: Compile untouched official feature configuration on Actions
         run: bash scripts/build-kernel.sh stock
       - name: Upload baseline images and all diagnostic reports, including on failure
@@ -87,7 +88,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends build-essential bc bison flex \
-            libssl-dev libelf-dev libdw-dev zlib1g-dev cmake lz4 jq rsync cpio libtinfo5 libncurses5
+            libssl-dev libelf-dev libdw-dev zlib1g-dev cmake lz4 jq rsync cpio libtinfo5 libncurses5 \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross gcc-arm-linux-gnueabi libc6-dev-armel-cross
       - name: Compile only the requested built-in KernelSU addition
         run: bash scripts/build-kernel.sh kernelsu "$GITHUB_WORKSPACE/artifacts/stock"
       - name: Upload KernelSU images, strict configuration reports and symbol CRC comparison

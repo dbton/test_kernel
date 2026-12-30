@@ -1,0 +1,41 @@
+{
+  "passed": false,
+  "variant": "stock",
+  "stock_symbols": 5543,
+  "actual_symbols": 5540,
+  "allowed_changes": [
+    {
+      "symbol": "CONFIG_UNUSED_KSYMS_WHITELIST",
+      "stock": "\"/mnt/disks/build-disk/src/android/common-android13-5.15-2023-10/out/android13-5.15/common/abi_symbollist.raw\"",
+      "actual": "\"/home/runner/work/_temp/air-kernel/out/abi_symbollist.raw\"",
+      "reason": "Relocation of generated KMI whitelist, not a feature change"
+    }
+  ],
+  "rejected_changes": [
+    {
+      "symbol": "CONFIG_CC_CAN_LINK",
+      "stock": "y",
+      "actual": "n",
+      "reason": "Unrequested configuration change"
+    },
+    {
+      "symbol": "CONFIG_CC_CAN_LINK_STATIC",
+      "stock": "y",
+      "actual": "n",
+      "reason": "Unrequested configuration change"
+    },
+    {
+      "symbol": "CONFIG_UAPI_HEADER_TEST",
+      "stock": "y",
+      "actual": "n",
+      "reason": "Unrequested configuration change"
+    }
+  ],
+  "comparison": "All symbols, absence and explicit n equivalent",
+  "limits": [
+    "Configuration equality does not prove ABI, link or boot compatibility",
+    "KMI whitelist content is checked separately against pinned source"
+  ],
+  "stock_sha256": "34262dccbf163daab69f3f9408cf9f295402ffa03d2dcef64f7553bcc5e09040",
+  "actual_sha256": "c2929cbe739fd3fddadb48c5f4433c606bd83c4bdd932cd98d2479d612cebbe5"
+}
