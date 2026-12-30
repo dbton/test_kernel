@@ -1,0 +1,100 @@
+name: air stock-config KernelSU
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'device/air/**'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: air-kernel-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  static:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests, provenance and shell syntax, never compile here
+        run: |
+          python3 -m unittest discover -s tests -v
+          bash -n scripts/build-kernel.sh
+          env -u GITHUB_ACTIONS bash scripts/build-kernel.sh stock && exit 1 || test "$?" -eq 64
+
+  stock:
+    if: github.event_name != 'pull_request'
+    needs: static
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install host dependencies, keep original compiler and pahole separately pinned
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential bc bison flex \
+            libssl-dev libelf-dev libdw-dev zlib1g-dev cmake lz4 jq rsync cpio libtinfo5 libncurses5
+      - name: Compile untouched official feature configuration on Actions
+        run: bash scripts/build-kernel.sh stock
+      - name: Upload baseline images and all diagnostic reports, including on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: air-stock-${{ github.run_id }}
+          path: dist/stock/
+          if-no-files-found: warn
+          retention-days: 30
+
+  kernelsu:
+    needs: stock
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve successful same-run official-feature baseline
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: air-stock-${{ github.run_id }}
+          path: artifacts/stock/
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential bc bison flex \
+            libssl-dev libelf-dev libdw-dev zlib1g-dev cmake lz4 jq rsync cpio libtinfo5 libncurses5
+      - name: Compile only the requested built-in KernelSU addition
+        run: bash scripts/build-kernel.sh kernelsu "$GITHUB_WORKSPACE/artifacts/stock"
+      - name: Upload KernelSU images, strict configuration reports and symbol CRC comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: air-kernelsu-${{ github.run_id }}
+          path: dist/kernelsu/
+          if-no-files-found: warn
+          retention-days: 30

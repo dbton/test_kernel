@@ -1,0 +1,48 @@
+{
+  "device": "air",
+  "repository": "dbton/test_kernel",
+  "stock_config_sha256": "34262dccbf163daab69f3f9408cf9f295402ffa03d2dcef64f7553bcc5e09040",
+  "kernel": {
+    "official_repository": "https://android.googlesource.com/kernel/common",
+    "mirror_repository": "https://github.com/aosp-mirror/kernel_common",
+    "commit": "39606e3309fcaf2b26047f43a26ad93521a1fa40",
+    "archive_url": "https://codeload.github.com/aosp-mirror/kernel_common/tar.gz/39606e3309fcaf2b26047f43a26ad93521a1fa40",
+    "archive_sha256": "72716ec5ff9caea837cbd586ec3c0d43e4f98ed0bccdbe2d0198bd9ce499755a",
+    "version": "5.15.123",
+    "branch": "android13-5.15",
+    "kmi_generation": 8,
+    "stock_release": "5.15.123-android13-8-00033-g39606e3309fc-ab10974680",
+    "scmversion": "-android13-8-00033-g39606e3309fc",
+    "build_number": "10974680"
+  },
+  "clang": {
+    "repository": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86",
+    "commit": "a1e7c47577d25c353fbff98f54b715ef7b23ed11",
+    "directory": "clang-r450784e",
+    "tree": "0fa3cd27f61cc798aa9553b856ec89b36316efb6",
+    "version": "14.0.7",
+    "revision": "r450784e"
+  },
+  "pahole": {
+    "repository": "https://kernel.googlesource.com/pub/scm/devel/pahole/pahole",
+    "commit": "c2b7b8c20877d267159ace36119f6340b9d12823",
+    "version": "1.23",
+    "libbpf_repository": "https://github.com/libbpf/libbpf",
+    "libbpf_commit": "94a49850c5ee61ea02dfcbabf48013391e8cecdf"
+  },
+  "kernelsu": {
+    "repository": "https://github.com/tiann/KernelSU",
+    "commit": "fdd2012b811825045f757d6dc502707558f140f7",
+    "tag": "v3.3.2",
+    "archive_url": "https://codeload.github.com/tiann/KernelSU/tar.gz/fdd2012b811825045f757d6dc502707558f140f7",
+    "archive_sha256": "c0353b8e77ac24b80dc8cc6ef2c6f3210b3b753d25dd54a769ffd27650578a05"
+  },
+  "xiaomi_device_mapping": {
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "branch": "air-t-oss",
+    "commit": "13290e766a6e516a90a92b990a448f16228a265d",
+    "version": "5.15.94",
+    "used_for_build": false,
+    "reason": "Device mapping only. Version and ALPS tag differ from running stock kernel."
+  }
+}
