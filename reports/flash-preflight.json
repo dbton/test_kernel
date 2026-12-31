@@ -1,0 +1,149 @@
+{
+  "status": "backups-and-candidate-files-verified-flashing-not-started",
+  "device": {
+    "model": "23124RN87C",
+    "codename": "air",
+    "firmware": "V14.0.6.0.TGQCNXM",
+    "active_slot": "a",
+    "bootloader_unlocked": true
+  },
+  "backup": {
+    "host_directory": "backups/20261231T1107Z",
+    "device_directory": "/data/data/com.termux/files/home/air-kernel-backup-20261231T1107Z",
+    "archive": "backups/air-original-20261231T1107Z.tar.gz",
+    "archive_sha256": "7472c1dd51dbbe6d108f1680fa4a4e232931fb164952c363952baf37ed0b0ea1",
+    "all_saved_file_sha256_verified_on_host": true,
+    "partition_live_sha256_verified_on_device": true,
+    "partitions": [
+      {
+        "name": "boot_a",
+        "bytes": 67108864,
+        "sha256": "e37f54327847739901518216f487ea25124cc81ba6a94e71873356ed214bda13"
+      },
+      {
+        "name": "boot_b",
+        "bytes": 67108864,
+        "sha256": "e37f54327847739901518216f487ea25124cc81ba6a94e71873356ed214bda13"
+      },
+      {
+        "name": "init_boot_a",
+        "bytes": 8388608,
+        "sha256": "39a7f3fe073727a06ae882fb6cf45af08c4acb21b36d22da503ff9e9b8609c70"
+      },
+      {
+        "name": "init_boot_b",
+        "bytes": 8388608,
+        "sha256": "39a7f3fe073727a06ae882fb6cf45af08c4acb21b36d22da503ff9e9b8609c70"
+      },
+      {
+        "name": "vendor_boot_a",
+        "bytes": 67108864,
+        "sha256": "90eca363c8b9347c5a70dff5fb802eaff6d85af70390a878d821478de0ba8399"
+      },
+      {
+        "name": "vendor_boot_b",
+        "bytes": 67108864,
+        "sha256": "90eca363c8b9347c5a70dff5fb802eaff6d85af70390a878d821478de0ba8399"
+      },
+      {
+        "name": "dtbo_a",
+        "bytes": 8388608,
+        "sha256": "097e7cd7ec94b7aa5fd4c2ec8118537d92c8a8070ade324edef38f1fee6c4766"
+      },
+      {
+        "name": "dtbo_b",
+        "bytes": 8388608,
+        "sha256": "097e7cd7ec94b7aa5fd4c2ec8118537d92c8a8070ade324edef38f1fee6c4766"
+      },
+      {
+        "name": "vbmeta_a",
+        "bytes": 8388608,
+        "sha256": "39532c8cdf6cdd2040f8ce47ccefbf7e6b4c7409ece10845da001bb6ec7775f0"
+      },
+      {
+        "name": "vbmeta_b",
+        "bytes": 8388608,
+        "sha256": "39532c8cdf6cdd2040f8ce47ccefbf7e6b4c7409ece10845da001bb6ec7775f0"
+      },
+      {
+        "name": "vbmeta_system_a",
+        "bytes": 8388608,
+        "sha256": "143b0b2e919fffc34098e7c71d07a1bc66051c9dd2244a6e52a43f69c4a2a401"
+      },
+      {
+        "name": "vbmeta_system_b",
+        "bytes": 8388608,
+        "sha256": "143b0b2e919fffc34098e7c71d07a1bc66051c9dd2244a6e52a43f69c4a2a401"
+      },
+      {
+        "name": "vbmeta_vendor_a",
+        "bytes": 8388608,
+        "sha256": "26c0d692b28661dc61d9a2fa6b55bc2de7da35a2161485d36f9654d0c8d146b4"
+      },
+      {
+        "name": "vbmeta_vendor_b",
+        "bytes": 8388608,
+        "sha256": "26c0d692b28661dc61d9a2fa6b55bc2de7da35a2161485d36f9654d0c8d146b4"
+      },
+      {
+        "name": "misc",
+        "bytes": 524288,
+        "sha256": "018fc9d8c670b9e636f7f0070ec6d361372b0a17539cd5ed4241da9b9f55a6ce"
+      },
+      {
+        "name": "boot_para",
+        "bytes": 1048576,
+        "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+      }
+    ],
+    "contains_current_magisk_modified_init_boot": true,
+    "private_backups_ignored_by_git": true
+  },
+  "module_checks": {
+    "passed": true,
+    "module_files": 387,
+    "installed_vendor_module_files": 190,
+    "early_boot_module_files": 197,
+    "changed_import_crc_entries": 0,
+    "unresolved_import_entries": 0,
+    "provider_conflicts": [],
+    "modversions_release_mismatch_checked_against_module_layout_and_flags": true,
+    "expected_vermagic_flags": "SMP preempt mod_unload modversions aarch64",
+    "limits": [
+      "CRC and release checks do not establish runtime compatibility.",
+      "Appended signatures are detected, never verified or trusted.",
+      "Provider presence does not prove load ordering, GPL/namespace access or runtime compatibility."
+    ]
+  },
+  "candidates": {
+    "boot": {
+      "path": "backups/candidates-20261231T1110Z/avb-consistent/boot.img",
+      "bytes": 67108864,
+      "sha256": "09aa5a7fb131d26923441fbd76e0a62105a469da318c139b8ab00ecaf69d5a3f",
+      "avb_descriptor_hash_verified": true,
+      "factory_signature_verified": false
+    },
+    "init_boot": {
+      "path": "backups/candidates-20261231T1110Z/avb-consistent/init_boot.img",
+      "bytes": 8388608,
+      "sha256": "82190947312168fbdfcccb3ae7e056c593309a618962768478d1d800335eafce",
+      "avb_descriptor_hash_verified": true,
+      "factory_signature_verified": false
+    }
+  },
+  "device_partition_writes": false,
+  "slot_switched": false,
+  "rebooted": false,
+  "userdata_erased": false,
+  "local_kernel_compilation": false,
+  "blocking_safety_gate": "No phone visible over USB, ADB or fastboot on this computer. A boot failure would remove the only live SSH access. Establish USB rescue before writing or rebooting.",
+  "planned_trial_slot": "b",
+  "preserve_working_slot": "a",
+  "limits": [
+    "Restored stock ramdisk from embedded Magisk backup, not a verified factory init_boot binary.",
+    "Candidate AVB hash descriptors are self-consistent with algorithm NONE, not authenticated with Xiaomi signing keys. Original vbmeta remains untouched.",
+    "Module CRC and provider presence checks do not establish load order, namespace/GPL permission, signature acceptance or successful boot.",
+    "Magisk app and module directories remain untouched. Clean init_boot candidate removes Magisk init injection only when later flashed."
+  ],
+  "candidate_kernel_sha256": "80802b60087e9adcf268f86e602a68b79ec2be7e275e49b98f088d2edfed1963"
+}

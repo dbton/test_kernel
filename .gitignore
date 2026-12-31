@@ -6,3 +6,4 @@ artifacts/
 *.pem
 *.key
 gh-install/
+backups/

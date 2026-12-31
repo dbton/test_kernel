@@ -2,7 +2,7 @@
 
 目标设备是 Redmi `23124RN87C`，代号 `air`，MT6835，Android 13，当前固件
 `V14.0.6.0.TGQCNXM`。只通过 `ssh hm` 读取设备信息，没有查看本地 SSH config、
-没有本地编译内核、没有刷写或更改手机。
+没有本地编译内核，没有刷写或更改启动分区。后续备份和刷写准备见下文。
 
 ## 已完成的源码与配置检查
 
@@ -96,10 +96,36 @@ CRC 是否改变或丢失，新增导出单独列出。失败时上传已生成�
   不应未经验证替换模块，也不能默认旧模块会信任新内核的生成签名密钥。
 * MTK vendor 模块不属于公共 GKI 内核源码，本次没有重编译它们。
   两个重编译内核之间的 CRC 比较不是手机原始模块的完整 ABI 验证。
-* `Image` 不是 `boot.img` 或可刷写 ZIP。本次不修改 ramdisk、AVB、DTBO、vendor_boot，
-  不生成或使用包含当前 Magisk 修改的 boot 作为官方基线，不刷机。
-* 手机后续 SSH 多次断线，已捕获的配置与运行证据完整留存，
-  vendor 模块全量提取和开机/KernelSU 实际运行验收尚未完成。
+* `Image` 不是 `boot.img` 或可刷写 ZIP。最初云构建交付阶段未修改 ramdisk、AVB、
+  DTBO、vendor_boot，也未使用 Magisk 修改镜像冒充官方基线。
+  后续经用户授权进行了候选 boot/init_boot 文件准备，但尚未刷机。
+* 手机此前 SSH 多次断线，已捕获的配置与运行证据完整留存。
+  后续已提取实际 vendor 和早期启动模块并完成静态 CRC 检查，
+  开机/KernelSU 实际运行验收仍未完成，详见下节。
+
+## 刷写准备与原始备份
+
+用户后续授权备份并开始刷机。当前已完成**备份和候选镜像准备，尚未写入分区、切槽或重启**。
+详见 [`reports/flash-preflight.json`](reports/flash-preflight.json)。
+
+* 16 个启动相关分区（boot、init_boot、vendor_boot、dtbo、vbmeta 系列两槽，
+  misc、boot_para）均已保存，并在手机和电脑核对 SHA256。
+* 私有备份在电脑 `backups/20261231T1107Z/`，完整归档
+  `backups/air-original-20261231T1107Z.tar.gz`。手机另保留一份于
+  `/data/data/com.termux/files/home/air-kernel-backup-20261231T1107Z/`。
+  **原备份中的 init_boot 含当前 Magisk 修改，不冒充官方未修改镜像。**
+* 从 Magisk 内嵌备份恢复了 stock ramdisk，并通过 cpio stock 状态检测及重打包后比对。
+  KernelSU boot 的解包内核与已验收 Image 哈希一致。
+* 检查了 190 个已安装 vendor 模块和 197 个早期启动模块，所有导入符号均找到
+  内核或模块提供者，CRC 无变化、提供者无冲突。按精确源码 MODVERSIONS 规则，
+  release 字符串差异只在 module_layout CRC 和其余 vermagic 标志一致时允许。
+  这不替代运行时、签名、GPL/namespace 或加载顺序验收。
+* 重打包工具保留的过期 AVB 哈希已在候选文件中修正。候选位于
+  `backups/candidates-20261231T1110Z/avb-consistent/boot.img` 和 `init_boot.img`，
+  使用算法 NONE 的自洽描述符，**不是小米签名镜像**。原机 vbmeta 和安全配置没有更改。
+* 设备已解锁、正常运行 A 槽。但本电脑没有识别到手机 USB、ADB 或 fastboot，
+  SSH 是当前唯一通路。正式写入和重启前必须先建立 USB 救援通路，
+  计划只试刷 B 槽，保留正常的 A 槽用于回退，不擦除用户数据。
 
 ## 可安全在本地执行的检查
 
