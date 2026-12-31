@@ -1,0 +1,161 @@
+{
+  "acceptance": "cloud-build-and-artifact-verification-passed",
+  "run_id": 52681036981,
+  "run_url": "https://github.com/dbton/test_kernel/actions/runs/52681036981",
+  "build_commit": "d4ecb171551fb731753b4a222c6a06adb2b393ad",
+  "jobs": {
+    "static": "success",
+    "stock": "success",
+    "kernelsu": "success"
+  },
+  "device": {
+    "model": "23124RN87C",
+    "codename": "air",
+    "platform": "mt6835",
+    "firmware": "V14.0.6.0.TGQCNXM"
+  },
+  "variants": {
+    "stock": {
+      "artifact_id": 18213925378,
+      "artifact_name": "air-stock-52681036981",
+      "artifact_archive_sha256": "d665cf14b0f19edf62c54e060bb7a58dba332c8a450b4e4a427611f8e0cec12f",
+      "expires_at": "2027-01-29T05:11:46Z",
+      "download_url": "https://nightly.link/dbton/test_kernel/actions/runs/52681036981/air-stock-52681036981.zip",
+      "files": {
+        "Image": {
+          "bytes": 46754304,
+          "sha256": "cc66f4656bac1ae44f2ee6c4442312f4aebf47fc01d02204bb1f26b63d97ed5e"
+        },
+        "Image.gz": {
+          "bytes": 21242981,
+          "sha256": "62a536a696aac3904ca48f1db0fb0f0faf927fb7f3afa39a87a60a18f16d6588"
+        },
+        "Image.lz4": {
+          "bytes": 24657014,
+          "sha256": "e408b43d6a759d5643aadcaaa2d2f26d9206d633d136485d778da7573983bba9"
+        },
+        "built.config": {
+          "bytes": 187957,
+          "sha256": "cb3f9c4ee658e27d3a58a753d7dc6d3eecbfb2753098f14dd646aca0c4df262c"
+        },
+        "Module.symvers": {
+          "bytes": 467686,
+          "sha256": "222371fdf2515c68018bfd7f576d3f8f008edc05a4786028a15dae2d381c8e74"
+        },
+        "abi_symbollist.raw": {
+          "bytes": 178401,
+          "sha256": "80297c559aa9cbec459f16567854e029dd89c975662ec754101371d8ac6b042d"
+        }
+      },
+      "config_symbols": 5543,
+      "all_original_5543_symbols_checked": true,
+      "embedded_config_matches_built_config": true,
+      "allowed_changes": [
+        {
+          "symbol": "CONFIG_UNUSED_KSYMS_WHITELIST",
+          "stock": "\"/mnt/disks/build-disk/src/android/common-android13-5.15-2023-10/out/android13-5.15/common/abi_symbollist.raw\"",
+          "actual": "\"/home/runner/work/_temp/air-kernel/out/abi_symbollist.raw\"",
+          "reason": "Relocation of generated KMI whitelist, not a feature change"
+        }
+      ],
+      "rejected_changes": [],
+      "kernelsu_options": {},
+      "retained_security": {
+        "CONFIG_LTO_CLANG_FULL": "y",
+        "CONFIG_CFI_CLANG": "y",
+        "CONFIG_MODVERSIONS": "y",
+        "CONFIG_TRIM_UNUSED_KSYMS": "y",
+        "CONFIG_MODULE_SIG_PROTECT": "y",
+        "CONFIG_SECURITY_SELINUX": "y"
+      }
+    },
+    "kernelsu": {
+      "artifact_id": 18213614418,
+      "artifact_name": "air-kernelsu-52681036981",
+      "artifact_archive_sha256": "bd6b7f77c76da9ff357beba43fd7f88c1fe2c375825486956501b0357edf8d25",
+      "expires_at": "2027-01-29T05:43:24Z",
+      "download_url": "https://nightly.link/dbton/test_kernel/actions/runs/52681036981/air-kernelsu-52681036981.zip",
+      "files": {
+        "Image": {
+          "bytes": 46955008,
+          "sha256": "80802b60087e9adcf268f86e602a68b79ec2be7e275e49b98f088d2edfed1963"
+        },
+        "Image.gz": {
+          "bytes": 21354146,
+          "sha256": "dd7050cfbcda2502c13c06f881da70b5dbce52392ceda752f20723df520987c1"
+        },
+        "Image.lz4": {
+          "bytes": 24784295,
+          "sha256": "66b4cdae6390f53ade2413241a366c0758695fe0c64288ea1a3e964c70147624"
+        },
+        "built.config": {
+          "bytes": 188113,
+          "sha256": "a2cb3db362f5460c04294a589350aded7dd30aad7f9782034e1d5c04c6d9454f"
+        },
+        "Module.symvers": {
+          "bytes": 467686,
+          "sha256": "222371fdf2515c68018bfd7f576d3f8f008edc05a4786028a15dae2d381c8e74"
+        },
+        "abi_symbollist.raw": {
+          "bytes": 178401,
+          "sha256": "80297c559aa9cbec459f16567854e029dd89c975662ec754101371d8ac6b042d"
+        }
+      },
+      "config_symbols": 5547,
+      "all_original_5543_symbols_checked": true,
+      "embedded_config_matches_built_config": true,
+      "allowed_changes": [
+        {
+          "symbol": "CONFIG_KSU",
+          "stock": "n",
+          "actual": "y",
+          "reason": "Requested built-in KernelSU, no optional extensions"
+        },
+        {
+          "symbol": "CONFIG_UNUSED_KSYMS_WHITELIST",
+          "stock": "\"/mnt/disks/build-disk/src/android/common-android13-5.15-2023-10/out/android13-5.15/common/abi_symbollist.raw\"",
+          "actual": "\"/home/runner/work/_temp/air-kernel/out/abi_symbollist.raw\"",
+          "reason": "Relocation of generated KMI whitelist, not a feature change"
+        }
+      ],
+      "rejected_changes": [],
+      "kernelsu_options": {
+        "CONFIG_KSU": "y",
+        "CONFIG_KSU_DEBUG": "n",
+        "CONFIG_KSU_DISABLE_MANAGER": "n",
+        "CONFIG_KSU_DISABLE_POLICY": "n"
+      },
+      "retained_security": {
+        "CONFIG_LTO_CLANG_FULL": "y",
+        "CONFIG_CFI_CLANG": "y",
+        "CONFIG_MODVERSIONS": "y",
+        "CONFIG_TRIM_UNUSED_KSYMS": "y",
+        "CONFIG_MODULE_SIG_PROTECT": "y",
+        "CONFIG_SECURITY_SELINUX": "y"
+      }
+    }
+  },
+  "boot_tested": false,
+  "local_kernel_compilation": false,
+  "device_flashing": false,
+  "symbol_crc_comparison": {
+    "passed": true,
+    "stock_count": 7760,
+    "actual_count": 7760,
+    "missing_stock_exports": [],
+    "changed_stock_exports": [],
+    "added_exports": [],
+    "limits": "CRC comparison between two rebuilds is not full ABI or running-device vendor-module validation"
+  },
+  "kmi_whitelist_content_identical": true,
+  "kernelsu_built_in_confirmed": true,
+  "kernelsu_preinit_runner_built": true,
+  "ksu_version_in_build_log": 32767,
+  "limits": [
+    "Raw Image is not boot.img or a flashable ZIP",
+    "Preserves official config and release identity but not Google private signing key or exact binary",
+    "CRC comparison is to same-source rebuild, not official vendor-module ABI proof",
+    "No boot test, no root-function test and no module signature acceptance test on the phone",
+    "Original phone had Magisk. Do not stack root implementations or reuse a modified ramdisk without separate preparation."
+  ]
+}

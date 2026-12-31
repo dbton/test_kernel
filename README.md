@@ -55,13 +55,38 @@ GitHub Actions [`air stock-config KernelSU`](https://github.com/dbton/test_kerne
 本地执行 `bash scripts/build-kernel.sh stock` 会直接拒绝。
 Actions 的 pahole 工具构建和内核编译均发生在 GitHub runner。
 
-## 产物及仍需验证的内容
+## 已完成的云构建与产物验收
+
+[Actions #52681036981](https://github.com/dbton/test_kernel/actions/runs/52681036981)
+的 static、stock、kernelsu 三个任务均成功，构建提交为
+`d4ecb171551fb731753b4a222c6a06adb2b393ad`。两个版本已下载到本地
+`artifacts/stock/` 与 `artifacts/kernelsu/`，完整验收记录见
+[`reports/cloud-build-accepted.json`](reports/cloud-build-accepted.json)。
+
+* 所有产物通过 `SHA256SUMS` 检查，Image 内嵌配置与交付的 `built.config` 一致。
+* 手机原有 5543 项配置全部核对，功能变化仅为 `CONFIG_KSU=y`。
+  KMI 白名单只有生成路径迁移，内容不变，其他 KSU 选项保持 n。
+* Full LTO、CFI、MODVERSIONS、TRIM_UNUSED_KSYMS、MODULE_SIG_PROTECT、SELinux 均保留。
+* 两次重编译的 `Module.symvers` 完全一致，7760 个导出符号无丢失、无 CRC 变化。
+* 构建日志确认 KernelSU 内建对象及预初始化 runner 已生成。
+
+| 下载 | 内容 | GitHub artifact 到期时间（UTC） |
+| --- | --- | --- |
+| [KernelSU 产物 ZIP](https://nightly.link/dbton/test_kernel/actions/runs/52681036981/air-kernelsu-52681036981.zip) | Image、压缩镜像、配置、日志、符号表与来源记录 | 2027-01-29 05:43:24 |
+| [stock 基线 ZIP](https://nightly.link/dbton/test_kernel/actions/runs/52681036981/air-stock-52681036981.zip) | 同次官方配置重编译基线 | 2027-01-29 05:11:46 |
+
+KernelSU `Image` SHA256：
+`80802b60087e9adcf268f86e602a68b79ec2be7e275e49b98f088d2edfed1963`。
+ZIP 为构建产物归档，**不是可刷写 ZIP**。下载服务依赖 GitHub artifact 保留期，
+到期前请保存产物及校验记录。可在本地目录执行 `sha256sum -c SHA256SUMS` 验证。
+
+## 仍需验证的内容
 
 成功时每个版本上传 `Image`、`Image.gz`、`Image.lz4`、实际配置、配置差异报告、
 `Module.symvers`、KMI 列表和来源记录、`SHA256SUMS`。KernelSU 还检查现有基线导出符号
 CRC 是否改变或丢失，新增导出单独列出。失败时上传已生成的诊断材料。
 
-**目前不能将仓库中存在工作流等同于构建成功。以 Actions 实际成功运行和完整产物为准。**
+**云构建和产物验收已经通过，但不代表手机开机、模块签名或 KernelSU 实际 root 功能已通过。**
 
 * `certs/signing_key.pem` 是构建生成的私钥，不是缺失的公开源码。
   无法复现 Google 私钥或官方二进制签名，重编译不是官方二进制原样复制。

@@ -1,0 +1,21 @@
+{
+  "variant": "stock",
+  "kernel_commit": "39606e3309fcaf2b26047f43a26ad93521a1fa40",
+  "kernelsu_commit": null,
+  "run_url": "https://github.com/dbton/test_kernel/actions/runs/52681036981",
+  "workflow_commit": "d4ecb171551fb731753b4a222c6a06adb2b393ad",
+  "image_bytes": 46754304,
+  "effective_image_size": 47448064,
+  "image_sha256": "cc66f4656bac1ae44f2ee6c4442312f4aebf47fc01d02204bb1f26b63d97ed5e",
+  "rebuilt_not_official_binary": true,
+  "release_identity": "5.15.123-android13-8-00033-g39606e3309fc-ab10974680",
+  "release_identity_reason": "Keep vendor module vermagic, NOT a claim of official binary authenticity",
+  "official_private_key_available": false,
+  "boot_tested": false,
+  "limits": [
+    "Not a boot.img or a flashable ZIP",
+    "CRC baseline is a rebuild, not extracted official Module.symvers",
+    "Do not replace vendor modules or system_dlkm modules with newly signed ones without further checks",
+    "Device boot, vendor module compatibility and KernelSU operation need separate acceptance"
+  ]
+}

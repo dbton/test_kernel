@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "stock_count": 7760,
+  "actual_count": 7760,
+  "missing_stock_exports": [],
+  "changed_stock_exports": [],
+  "added_exports": [],
+  "limits": "CRC comparison between two rebuilds is not full ABI or running-device vendor-module validation"
+}
