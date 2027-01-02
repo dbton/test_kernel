@@ -38,7 +38,14 @@ def prepare(tree):
     board += '\n# Target-specific cloud build overlay\n'
     board += 'TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab\n'
     board += 'TW_LOAD_VENDOR_BOOT_MODULES := true\n'
-    board_path.write_text(board)
+    device_path = tree / 'device.mk'
+    device = device_path.read_text()
+    shipping = 'PRODUCT_SHIPPING_API_LEVEL := 33'
+    if device.count(shipping) != 1:
+        raise ValueError('Expected pinned shipping API configuration not found')
+    # This standalone recovery uses the Android 12.1 framework/SDK 32.
+    # The phone still shipped with Android 13/API 33, as recorded in the lock.
+    device = device.replace(shipping, '# Recovery framework build compatibility only, phone shipping API is 33\nPRODUCT_SHIPPING_API_LEVEL := 32')
     # Correct slot metadata and remove a stale persist path absent on this model.
     flags_path = tree / 'recovery/root/system/etc/twrp.flags'
     flags = flags_path.read_text()
@@ -51,6 +58,8 @@ def prepare(tree):
             continue
         lines.append(line)
     lines.append('/init_boot emmc /dev/block/by-name/init_boot flags=display="init_boot";slotselect;backup=1;flashimg=1')
+    board_path.write_text(board)
+    device_path.write_text(device)
     flags_path.write_text('\n'.join(lines) + '\n')
     return {'dtb_matches_stock': True, 'build_target': 'vendorbootimage',
             'crypto_enabled': False, 'runtime_verified': False}

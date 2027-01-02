@@ -2,7 +2,8 @@
 
 这是面向 Redmi `23124RN87C`（代号 `air`、MT6835）的**非官方、WIP TWRP**。
 目标固件为 Android 13 `V14.0.6.0.TGQCNXM`。
-当前 GitHub Actions 构建仍在运行，**尚未确认构建成功或产物验收通过**。
+首次构建在配置检查阶段失败，已定位恢复框架 API 与手机出厂 API 的冲突并修复。
+**尚未确认镜像构建成功或产物验收通过**，实际状态以 Actions 为准。
 本文不提供刷写命令，也不代表设备开机、触控或解密已验证。
 
 ## 云端构建入口
@@ -38,6 +39,14 @@ PR 仅执行静态测试，正式构建依赖静态检查通过。
 这仅证明 DTB 内容匹配，不证明整个设备树适配、签名可信或 recovery 可启动。
 目标准备与镜像检查分别见 [`prepare_twrp.py`](../scripts/prepare_twrp.py)
 和 [`check_twrp.py`](../scripts/check_twrp.py)，静态检查不能替代真机验收。
+
+## 构建迭代记录
+
+[首次运行 #53303573218](https://github.com/dbton/test_kernel/actions/runs/53303573218)
+通过静态测试和源码同步，在 `lunch` 阶段因 SDK 32 与 `PRODUCT_SHIPPING_API_LEVEL=33`
+冲突而停止，没有生成镜像。叠加配置将**独立 Android 12.1 恢复框架的构建兼容 API**
+设为 32，设备真实出厂版本仍是 Android 13 / API 33，目标硬件与固件记录不变。
+这不是刷入 Android 12，也不证明 Android 13 数据解密支持。
 
 ## 未完成的验收与安全门槛
 

@@ -39,6 +39,8 @@ class PrepareTests(unittest.TestCase):
         (self.tree / 'prebuilt/dtb').write_bytes(self.dtb)
         self.board = self.tree / 'BoardConfig.mk'
         self.board.write_text(BOARD)
+        self.device = self.tree / 'device.mk'
+        self.device.write_text('PRODUCT_SHIPPING_API_LEVEL := 33\n')
         self.flags = self.tree / 'recovery/root/system/etc/twrp.flags'
         self.flags.parent.mkdir(parents=True)
         self.flags.write_text(FLAGS)
@@ -56,6 +58,18 @@ class PrepareTests(unittest.TestCase):
         self.assertIn('BOARD_BOOT_HEADER_VERSION := 4', board)
         self.assertIn('BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864', board)
         self.assertEqual((self.tree / 'prebuilt/dtb').read_bytes(), self.dtb)
+
+    def test_recovery_framework_api_compatibility(self):
+        prepare_twrp.prepare(self.tree)
+        self.assertIn('PRODUCT_SHIPPING_API_LEVEL := 32', self.device.read_text())
+        self.assertIn('phone shipping API is 33', self.device.read_text())
+
+    def test_unexpected_shipping_api_rejected_without_writes(self):
+        self.device.write_text('PRODUCT_SHIPPING_API_LEVEL := 29\n')
+        with self.assertRaisesRegex(ValueError, 'shipping API'):
+            prepare_twrp.prepare(self.tree)
+        self.assertEqual(self.board.read_text(), BOARD)
+        self.assertEqual(self.flags.read_text(), FLAGS)
 
     def test_future_patches_and_identity_removed(self):
         prepare_twrp.prepare(self.tree)
