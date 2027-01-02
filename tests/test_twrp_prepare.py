@@ -21,6 +21,7 @@ BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 PLATFORM_SECURITY_PATCH := 2099-12-31
 VENDOR_SECURITY_PATCH := 2099-12-31
 TW_DEVICE_VERSION := by_dream-7x
+BOARD_MAIN_PARTITION_LIST := odm odm_dlkm product system system_ext vendor  vendor_dlkm mi_ext system_dlkm
 '''
 FLAGS = '''/dtbo emmc /dev/block/by-name/dtbo flags=backup=1
 /vbmeta emmc /dev/block/by-name/vbmeta flags=backup=1
@@ -58,6 +59,19 @@ class PrepareTests(unittest.TestCase):
         self.assertIn('BOARD_BOOT_HEADER_VERSION := 4', board)
         self.assertIn('BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864', board)
         self.assertEqual((self.tree / 'prebuilt/dtb').read_bytes(), self.dtb)
+
+    def test_compatible_recovery_super_build_targets(self):
+        prepare_twrp.prepare(self.tree)
+        self.assertIn('BOARD_MAIN_PARTITION_LIST := odm odm_dlkm product system system_ext vendor vendor_dlkm', self.board.read_text())
+        self.assertNotIn('vendor_dlkm mi_ext system_dlkm', self.board.read_text())
+
+    def test_unexpected_super_list_rejected(self):
+        changed = BOARD.replace('vendor  vendor_dlkm mi_ext system_dlkm', 'vendor invalid')
+        self.board.write_text(changed)
+        with self.assertRaisesRegex(ValueError, 'super partition'):
+            prepare_twrp.prepare(self.tree)
+        self.assertEqual(self.board.read_text(), changed)
+        self.assertEqual(self.device.read_text(), 'PRODUCT_SHIPPING_API_LEVEL := 33\n')
 
     def test_recovery_framework_api_compatibility(self):
         prepare_twrp.prepare(self.tree)

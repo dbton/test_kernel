@@ -48,6 +48,11 @@ PR 仅执行静态测试，正式构建依赖静态检查通过。
 设为 32，设备真实出厂版本仍是 Android 13 / API 33，目标硬件与固件记录不变。
 这不是刷入 Android 12，也不证明 Android 13 数据解密支持。
 
+[第二次运行 #53304436234](https://github.com/dbton/test_kernel/actions/runs/53304436234)
+通过静态测试和源码同步，但 Android 12.1 框架拒绝将 `mi_ext`、`system_dlkm`
+声明为 super 镜像构建目标。恢复专用叠加只从该构建列表去掉这两项，
+不构建或修改 super 镜像，不改变实际设备分区、fstab 或目标固件。
+
 ## 未完成的验收与安全门槛
 
 - 设备树仍为 WIP，FBE 解密禁用，不能宣称加密 `/data` 可解密。

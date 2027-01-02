@@ -33,6 +33,13 @@ def prepare(tree):
         if board.count(old) != 1:
             raise ValueError('Expected pinned configuration not found: ' + old)
         board = board.replace(old, new)
+    # The recovery-only Android 12.1 builder cannot declare OEM mi_ext or
+    # Android 13 system_dlkm as super image build targets. No super image is built.
+    # Keep the phone layout in twrp-lock.json and its recovery fstab unchanged.
+    partition_list = 'BOARD_MAIN_PARTITION_LIST := odm odm_dlkm product system system_ext vendor  vendor_dlkm mi_ext system_dlkm'
+    if board.count(partition_list) != 1:
+        raise ValueError('Expected pinned super partition configuration not found')
+    board = board.replace(partition_list, 'BOARD_MAIN_PARTITION_LIST := odm odm_dlkm product system system_ext vendor vendor_dlkm')
     # Vendor modules from the public tree are used with the existing stock kernel.
     # Recovery lives in vendor_boot, not a non-existent recovery partition.
     board += '\n# Target-specific cloud build overlay\n'
