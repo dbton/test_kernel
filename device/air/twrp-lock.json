@@ -1,0 +1,25 @@
+{
+  "device": "air",
+  "model": "23124RN87C",
+  "platform": "mt6835",
+  "android_release": "13",
+  "firmware": "V14.0.6.0.TGQCNXM",
+  "image_target": "vendorbootimage",
+  "image_name": "vendor_boot.img",
+  "header_version": 4,
+  "page_size": 4096,
+  "vendor_boot_partition_size": 67108864,
+  "super_partition_size": 7516192768,
+  "dtb_sha256": "b1b8a19120e2bac731c6338f944efa7f31bc5c3f60b8fb50fdb80e92062f5ea2",
+  "device_tree": {
+    "url": "https://github.com/vbs-0/twrp_xiaomi_air.git",
+    "revision": "162377972ce39ec1f41eea2d84c8b9f9c5af119f"
+  },
+  "manifest": {
+    "url": "https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git",
+    "revision": "6dc117d9cbd08430daa16db2013560e1c4017fa8",
+    "branch": "twrp-12.1"
+  },
+  "validation_scope": "SSH hardware/layout and stock DTB comparison only. No boot, touch or decryption acceptance yet.",
+  "privacy": "Allowlisted public hardware facts only. No identifiers, connection settings, raw properties or device backups."
+}

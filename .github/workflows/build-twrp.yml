@@ -1,0 +1,90 @@
+name: air TWRP vendor_boot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-twrp.yml'
+      - 'scripts/build-twrp.sh'
+      - 'scripts/prepare_twrp.py'
+      - 'scripts/check_twrp.py'
+      - 'tests/test_twrp.py'
+      - 'tests/test_twrp_prepare.py'
+      - 'device/air/twrp-lock.json'
+  pull_request:
+    paths:
+      - '.github/workflows/build-twrp.yml'
+      - 'scripts/*twrp*'
+      - 'tests/*twrp*'
+      - 'device/air/twrp-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: air-twrp-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  static:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Offline tests and cloud-only safety guard
+        run: |
+          python3 -m unittest discover -s tests -v
+          bash -n scripts/build-twrp.sh
+          env -u GITHUB_ACTIONS bash scripts/build-twrp.sh && exit 1 || test "$?" -eq 64
+
+  twrp:
+    if: github.event_name != 'pull_request'
+    needs: static
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Free unused hosted-runner SDKs only
+        run: |
+          df -h .
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune -af || true
+          df -h .
+      - name: Install Android recovery host dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git-core gnupg flex bison build-essential \
+            zip curl zlib1g-dev libc6-dev-i386 libncurses5 libncurses5-dev lib32ncurses-dev \
+            x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc \
+            unzip fontconfig python3 bc cpio rsync lz4 jq libssl-dev libelf-dev \
+            openjdk-11-jdk
+          git config --global user.name dbton
+          git config --global user.email 36143948+dbton@users.noreply.github.com
+      - name: Build target-matched vendor_boot on GitHub Actions
+        run: bash scripts/build-twrp.sh
+      - name: Upload image, checksums, sources and diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: air-twrp-${{ github.run_id }}
+          path: dist/twrp/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Summarize build scope
+        if: always()
+        run: |
+          echo '## Unofficial air TWRP' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Target: vendor_boot v4, 64 MiB, existing stock kernel. No flashing or reboot.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'WIP tree. Encrypted /data decryption is disabled. Boot and touch need real device testing.' >> "$GITHUB_STEP_SUMMARY"
+          if test -f dist/twrp/image-check.json; then
+            cat dist/twrp/image-check.json >> "$GITHUB_STEP_SUMMARY"
+          fi
