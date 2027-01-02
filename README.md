@@ -1,7 +1,7 @@
 # Redmi air: stock configuration + KernelSU
 
 目标设备是 Redmi `23124RN87C`，代号 `air`，MT6835，Android 13，当前固件
-`V14.0.6.0.TGQCNXM`。只通过 `ssh hm` 读取设备信息，没有查看本地 SSH config、
+`V14.0.6.0.TGQCNXM`。只通过用户授权的 SSH 连接读取设备信息，没有查看本地 SSH 配置、
 没有本地编译内核，没有刷写或更改启动分区。后续备份和刷写准备见下文。
 
 ## 已完成的源码与配置检查
@@ -110,9 +110,8 @@ CRC 是否改变或丢失，新增导出单独列出。失败时上传已生成�
 
 * 16 个启动相关分区（boot、init_boot、vendor_boot、dtbo、vbmeta 系列两槽，
   misc、boot_para）均已保存，并在手机和电脑核对 SHA256。
-* 私有备份在电脑 `backups/20261231T1107Z/`，完整归档
-  `backups/air-original-20261231T1107Z.tar.gz`。手机另保留一份于
-  `/data/data/com.termux/files/home/air-kernel-backup-20261231T1107Z/`。
+* 私有原始备份和完整归档保存在电脑，手机另保留一份。
+  具体存储路径不在公开文档披露，按本地私有备份记录定位。
   **原备份中的 init_boot 含当前 Magisk 修改，不冒充官方未修改镜像。**
 * 从 Magisk 内嵌备份恢复了 stock ramdisk，并通过 cpio stock 状态检测及重打包后比对。
   KernelSU boot 的解包内核与已验收 Image 哈希一致。
@@ -120,12 +119,20 @@ CRC 是否改变或丢失，新增导出单独列出。失败时上传已生成�
   内核或模块提供者，CRC 无变化、提供者无冲突。按精确源码 MODVERSIONS 规则，
   release 字符串差异只在 module_layout CRC 和其余 vermagic 标志一致时允许。
   这不替代运行时、签名、GPL/namespace 或加载顺序验收。
-* 重打包工具保留的过期 AVB 哈希已在候选文件中修正。候选位于
-  `backups/candidates-20261231T1110Z/avb-consistent/boot.img` 和 `init_boot.img`，
+* 重打包工具保留的过期 AVB 哈希已在候选文件中修正。候选 `boot.img` 和
+  `init_boot.img` 保存在私有备份目录，
   使用算法 NONE 的自洽描述符，**不是小米签名镜像**。原机 vbmeta 和安全配置没有更改。
 * 设备已解锁、正常运行 A 槽。但本电脑没有识别到手机 USB、ADB 或 fastboot，
   SSH 是当前唯一通路。正式写入和重启前必须先建立 USB 救援通路，
   计划只试刷 B 槽，保留正常的 A 槽用于回退，不擦除用户数据。
+
+## 隐私与证据边界
+
+公开文档只保留复核所需的技术型号、固件版本、公共仓库 URL 和证据哈希。
+个人工作目录、备份实际路径、连接别名、设备序列号、IMEI、MAC 地址和凭据不应提交。
+原始采集日志、设备属性转储和分区镜像应存放在 Git 忽略的私有目录，发布前仅导出脱敏摘要。
+忽略规则不会清除已跟踪文件或历史记录中的敏感信息，提交前仍需检查文档差异。
+报告中的 `[private]` 表示原路径未公开，不是可直接使用的实际路径。
 
 ## 可安全在本地执行的检查
 

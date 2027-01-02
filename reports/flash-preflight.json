@@ -8,9 +8,9 @@
     "bootloader_unlocked": true
   },
   "backup": {
-    "host_directory": "backups/20261231T1107Z",
-    "device_directory": "/data/data/com.termux/files/home/air-kernel-backup-20261231T1107Z",
-    "archive": "backups/air-original-20261231T1107Z.tar.gz",
+    "host_directory": "[private]/original-backup",
+    "device_directory": "[private]/device-backup",
+    "archive": "[private]/original-backup.tar.gz",
     "archive_sha256": "7472c1dd51dbbe6d108f1680fa4a4e232931fb164952c363952baf37ed0b0ea1",
     "all_saved_file_sha256_verified_on_host": true,
     "partition_live_sha256_verified_on_device": true,
@@ -117,14 +117,14 @@
   },
   "candidates": {
     "boot": {
-      "path": "backups/candidates-20261231T1110Z/avb-consistent/boot.img",
+      "path": "[private]/candidates/boot.img",
       "bytes": 67108864,
       "sha256": "09aa5a7fb131d26923441fbd76e0a62105a469da318c139b8ab00ecaf69d5a3f",
       "avb_descriptor_hash_verified": true,
       "factory_signature_verified": false
     },
     "init_boot": {
-      "path": "backups/candidates-20261231T1110Z/avb-consistent/init_boot.img",
+      "path": "[private]/candidates/init_boot.img",
       "bytes": 8388608,
       "sha256": "82190947312168fbdfcccb3ae7e056c593309a618962768478d1d800335eafce",
       "avb_descriptor_hash_verified": true,

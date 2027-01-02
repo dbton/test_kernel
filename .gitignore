@@ -7,3 +7,22 @@ artifacts/
 *.key
 gh-install/
 backups/
+
+# Private device captures and connection material, publish sanitized summaries only.
+private/
+captures/
+raw-device-data/
+.ssh/
+.env
+.env.*
+adbkey
+adbkey.pub
+**/getprop*.txt
+**/getprop*.json
+**/fastboot-getvar*.txt
+**/bugreport*
+**/logcat*.txt
+**/logcat*.log
+**/dmesg*.txt
+**/dmesg*.log
+*.img
