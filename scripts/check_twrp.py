@@ -23,6 +23,48 @@ def align(value):
     return (value + PAGE_SIZE - 1) // PAGE_SIZE * PAGE_SIZE
 
 
+def check_fdt(dtb):
+    require(len(dtb) >= 40, 'truncated FDT header')
+    magic, total, off_struct, off_strings, off_reserve, version, compatible, _, strings_size, struct_size = struct.unpack_from('>10I', dtb)
+    require(magic == 0xd00dfeed, 'invalid DTB magic')
+    require(40 <= total <= len(dtb), 'DTB total size outside section')
+    require(version >= 17 and compatible <= 17, 'unsupported DTB version')
+    require(off_struct >= 40 and off_struct % 4 == 0 and off_struct + struct_size <= total,
+            'DTB structure bounds/alignment invalid')
+    require(off_strings >= 40 and off_strings + strings_size <= total, 'DTB strings bounds invalid')
+    require(off_reserve >= 40 and off_reserve % 8 == 0 and off_reserve + 16 <= total,
+            'DTB reserve bounds/alignment invalid')
+
+
+def check_dtb(dtb):
+    """MTK air stock uses an Android DT table with one embedded FDT, not raw FDT."""
+    require(len(dtb) >= 40, 'truncated DTB section')
+    if struct.unpack_from('>I', dtb)[0] == 0xd00dfeed:
+        check_fdt(dtb)
+        return {'format': 'fdt', 'entries': 1}
+    magic, total, header, entry_size, count, entries_offset, page_size, version = struct.unpack_from('>8I', dtb)
+    require(magic == 0xd7b7ab1e, 'invalid DTB magic')
+    require(header == 32 and entry_size == 32 and count > 0 and version == 0,
+            'invalid Android DT table dimensions/version')
+    require(32 <= total <= len(dtb), 'Android DT table total size outside section')
+    require(entries_offset >= header and entries_offset % 4 == 0 and
+            entries_offset + count * entry_size <= total, 'Android DT table entries outside section')
+    require(page_size > 0 and page_size & (page_size - 1) == 0, 'invalid Android DT table page size')
+    table_end = entries_offset + count * entry_size
+    ranges = []
+    for index in range(count):
+        size, offset = struct.unpack_from('>II', dtb, entries_offset + index * entry_size)
+        require(size >= 40 and offset >= table_end and offset + size <= total,
+                'Android DT table FDT outside section')
+        check_fdt(dtb[offset:offset + size])
+        ranges.append((offset, offset + size))
+    # Some DT tables legitimately reference the same FDT for multiple board IDs.
+    unique = sorted(set(ranges))
+    require(all(a[1] <= b[0] for a, b in zip(unique, unique[1:])),
+            'Android DT table FDT entries overlap')
+    return {'format': 'android-dt-table', 'entries': count, 'page_size': page_size}
+
+
 def check_image(data, dtb_sha256=DTB_SHA256):
     """Check bytes without accessing sources or exposing input paths/strings."""
     require(bool(re.fullmatch(r'[0-9a-fA-F]{64}', dtb_sha256)), 'invalid expected DTB SHA256')
@@ -49,15 +91,7 @@ def check_image(data, dtb_sha256=DTB_SHA256):
         sections[name] = {'offset': offset, 'size': size, 'padded_end': align(end)}
         offset = align(end)
     dtb = data[sections['dtb']['offset']:sections['dtb']['offset'] + dtb_size]
-    magic, total, off_struct, off_strings, off_reserve, version_fdt, compatible, _, strings_size, struct_size = struct.unpack_from('>10I', dtb)
-    require(magic == 0xd00dfeed, 'invalid DTB magic')
-    require(40 <= total <= dtb_size, 'DTB total size outside section')
-    require(version_fdt >= 17 and compatible <= 17, 'unsupported DTB version')
-    require(off_struct >= 40 and off_struct % 4 == 0 and off_struct + struct_size <= total,
-            'DTB structure bounds/alignment invalid')
-    require(off_strings >= 40 and off_strings + strings_size <= total, 'DTB strings bounds invalid')
-    require(off_reserve >= 40 and off_reserve % 8 == 0 and off_reserve + 16 <= total,
-            'DTB reserve bounds/alignment invalid')
+    dtb_structure = check_dtb(dtb)
     digest = hashlib.sha256(dtb).hexdigest()
     require(digest == dtb_sha256.lower(), 'DTB SHA256 mismatch')
     entries = []
@@ -80,6 +114,7 @@ def check_image(data, dtb_sha256=DTB_SHA256):
     return {'passed': True, 'header_version': version, 'page_size': page,
             'partition_size': PARTITION_SIZE, 'image_bytes': len(data),
             'image_sha256': hashlib.sha256(data).hexdigest(), 'dtb_sha256': digest,
+            'dtb_structure': dtb_structure,
             'hardware_cmdline': CMDLINE, 'sections': sections, 'ramdisk_entries': entries,
             'avb_footer_present': footer, 'avb_signature_verified': False,
             'boot_tested': False,

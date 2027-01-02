@@ -35,6 +35,37 @@ def synthetic(kind=2, bootconfig=b''):
 
 
 class VendorBootTests(unittest.TestCase):
+    def test_android_dt_table_stock_format(self):
+        data, _ = synthetic()
+        fdt = bytes(data[8192:8192 + 72])
+        table = bytearray(64 + len(fdt))
+        struct.pack_into('>8I', table, 0, 0xd7b7ab1e, len(table), 32, 32, 1, 32, 2048, 0)
+        struct.pack_into('>8I', table, 32, len(fdt), 64, 0, 0, 0, 0, 0, 0)
+        table[64:] = fdt
+        data[8192:8192 + len(table)] = table
+        struct.pack_into('<I', data, 2100, len(table))
+        report = checker.check_image(data, hashlib.sha256(table).hexdigest())
+        self.assertEqual(report['dtb_structure'], {'format': 'android-dt-table', 'entries': 1, 'page_size': 2048})
+        for offset, value in [(4, 9999), (8, 31), (12, 31), (16, 0), (16, 100),
+                              (20, 33), (24, 3), (28, 1), (32, 9999), (36, 32), (64, 0)]:
+            corrupted = bytearray(table)
+            struct.pack_into('>I', corrupted, offset, value)
+            with self.subTest(offset=offset, value=value), self.assertRaises(ValueError):
+                checker.check_dtb(corrupted)
+
+    def test_android_dt_table_shared_and_overlapping_entries(self):
+        data, _ = synthetic()
+        fdt = bytes(data[8192:8192 + 72])
+        table = bytearray(96 + len(fdt))
+        struct.pack_into('>8I', table, 0, 0xd7b7ab1e, len(table), 32, 32, 2, 32, 2048, 0)
+        for offset in (32, 64):
+            struct.pack_into('>8I', table, offset, len(fdt), 96, offset, 0, 0, 0, 0, 0)
+        table[96:] = fdt
+        self.assertEqual(checker.check_dtb(table)['entries'], 2)
+        struct.pack_into('>I', table, 68, 100)
+        with self.assertRaises(ValueError):
+            checker.check_dtb(table)
+
     def test_single_aosp_types_and_bootconfig(self):
         for kind in (0, 2):
             for config in (b'', b'androidboot.test=1\n'):
