@@ -5,10 +5,18 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'device/air/**'
+      - '.github/workflows/build-kernel.yml'
+      - 'scripts/build-kernel.sh'
+      - 'scripts/check_artifacts.py'
+      - 'scripts/check_config.py'
+      - 'scripts/check_module_abi.py'
+      - 'scripts/check_source.py'
+      - 'scripts/prepare_source.py'
+      - 'tests/test_artifacts.py'
+      - 'tests/test_checks.py'
+      - 'tests/test_module_abi.py'
+      - 'device/air/source-*.json'
+      - 'device/air/stock.config'
   pull_request:
 
 permissions:
