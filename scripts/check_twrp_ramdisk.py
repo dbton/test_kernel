@@ -288,7 +288,12 @@ def check_image(data, limit=MAX_OUTPUT):
         raw = data[ram_start + offset:ram_start + offset + size]
         decoded = decompress(raw, limit - total)
         total += len(decoded)
-        entries = parse_newc(decoded)
+        # mkbootfs can emit no bytes for an empty PLATFORM ramdisk, and
+        # legacy lz4 encodes that as its four-byte magic alone. This is not
+        # a truncated cpio archive. Accept only this exact platform encoding,
+        # never an empty recovery fragment or an arbitrary empty decoder result.
+        empty_platform = kind == 1 and raw == b'\x02\x21\x4c\x18' and not decoded
+        entries = {} if empty_platform else parse_newc(decoded)
         for path, value in entries.items():
             require(path not in files or files[path] == value, 'conflicting fragment paths')
             require(len(files) < 100000 or path in files, 'merged archive entry limit exceeded')

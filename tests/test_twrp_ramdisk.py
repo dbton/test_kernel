@@ -54,7 +54,7 @@ def contents():
     return entries
 
 
-def image(fragments):
+def image(fragments, kinds=None):
     page = 4096
     data = bytearray(page)
     data[:8] = b'VNDRBOOT'
@@ -68,7 +68,7 @@ def image(fragments):
     offset = 0
     for i, fragment in enumerate(fragments):
         entry = bytearray(108)
-        struct.pack_into('<III', entry, 0, len(fragment), offset, 3)
+        struct.pack_into('<III', entry, 0, len(fragment), offset, kinds[i] if kinds is not None else 3)
         entry[12:16] = b'test'
         struct.pack_into('<I', entry, 44, i)
         data += entry
@@ -186,6 +186,37 @@ class RamdiskTests(unittest.TestCase):
                 ramdisk.decompress(compressed, 1024)
             with self.assertRaises(ValueError):
                 ramdisk.decompress(compressed[:-4])
+
+    @unittest.skipUnless(shutil.which('lz4'), 'system lz4 not installed')
+    def test_real_empty_platform_legacy_lz4(self):
+        # Actual cloud layout: empty legacy PLATFORM, then legacy RECOVERY.
+        empty = b'\x02\x21\x4c\x18'
+        raw = archive(contents())
+        raw += b'\0' * (-len(raw) % 512)
+        recovery = subprocess.run(['lz4', '-z', '-l', '-c'], input=raw,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True).stdout
+        self.assertEqual(ramdisk.decompress(empty), b'')
+        report = ramdisk.check_image(image([empty, recovery], kinds=[1, 2]))
+        self.assertTrue(report['passed'])
+        self.assertEqual(report['fragments'][0]['file_count'], 0)
+        self.assertEqual(report['fragments'][0]['decompressed_bytes'], 0)
+        self.assertEqual(report['module_count'], 197)
+        for kind in (0, 2, 3):
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, 'truncated newc header'):
+                ramdisk.check_image(image([empty, recovery], kinds=[kind, 2]))
+        with self.assertRaisesRegex(ValueError, 'missing executable'):
+            ramdisk.check_image(image([empty], kinds=[1]))
+        with self.assertRaisesRegex(ValueError, 'truncated newc header'):
+            ramdisk.check_image(image([gzip.compress(b''), recovery], kinds=[1, 2]))
+        with self.assertRaises(ValueError):
+            ramdisk.check_image(image([empty + b'junk', recovery], kinds=[1, 2]))
+        for path, mode, content in [('bin', 0o120644, b'/system/bin'),
+                                    ('../escape', 0o100644, b'x')]:
+            unsafe = archive(contents() + [(path, mode, content)])
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'unsafe archive path'):
+                ramdisk.check_image(image([empty, gzip.compress(unsafe)], kinds=[1, 2]))
+        with self.assertRaisesRegex(ValueError, 'truncated newc header'):
+            ramdisk.check_image(image([empty, gzip.compress(b'070701')], kinds=[1, 2]))
 
     def test_lz4_missing(self):
         with mock.patch.object(ramdisk.subprocess, 'Popen', side_effect=FileNotFoundError('/private/path')):
